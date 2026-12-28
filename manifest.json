@@ -1,7 +1,8 @@
 {
   "name": "ELHAYPHARM RH & Paie",
   "short_name": "ELHAYPHARM",
-  "start_url": "./index.html",
+  "start_url": "/ALHAYPHARM-HR/index.html",
+  "scope": "/ALHAYPHARM-HR/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#059669",
@@ -9,7 +10,8 @@
     {
       "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

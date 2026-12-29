@@ -218,6 +218,14 @@
         <div class="form-grid">
           <div class="form-group"><label>Salaire Mensuel de Base (DZD)</label><input type="number" class="form-control" id="f_salaire" oninput="updateEmpField('salaire', parseFloat(this.value)||0)" /></div>
           <div class="form-group"><label>Jour de paie mensuel (1 à 31)</label><input type="number" min="1" max="31" class="form-control" id="f_payDay" oninput="updateEmpField('payDay', parseInt(this.value)||1)" /></div>
+       <div class="form-group"><label>Date d'embauche</label><input type="date" class="form-control" id="f_hireDate" oninput="updateEmpField('hireDate', this.value)" /></div>
+<div class="form-group">
+  <label>Assurance / CNAS</label>
+  <select class="form-control" id="f_insured" onchange="updateEmpField('insured', this.value)">
+    <option value="non">Non assuré</option>
+    <option value="oui">Assuré</option>
+  </select>
+</div>
         </div>
         <div class="form-group" style="margin-top:16px;"><label>Jours de repos hebdomadaire</label><div class="days-wrap" id="restDaysContainer"></div></div>
         <div class="salary-summary">
@@ -411,6 +419,8 @@
     ['prenom','nom','age','dob','pob','diplome','poste','tel','salaire','payDay','notes'].forEach(k => {
       document.getElementById('f_' + k).value = emp[k] !== undefined ? emp[k] : '';
     });
+    document.getElementById('f_hireDate').value = emp.hireDate || '';
+    document.getElementById('f_insured').value = emp.insured || 'non';
     document.getElementById('f_autoDeduct').checked = !!emp.autoDeduct;
     document.getElementById('detFullName').innerText = `${emp.prenom||''} ${emp.nom||''}`;
     document.getElementById('detPoste').innerText = emp.poste || '';

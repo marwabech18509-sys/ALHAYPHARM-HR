@@ -298,23 +298,32 @@
   let state = { employees: [], customPaies: {}, paidStatus: {} };
   let currentEmpId = null, empCalDate = new Date(), globalCalDate = new Date(), saveTimer = null;
 
+  const LOCK_DELAY = 2 * 60 * 1000;
+
   function checkAuth() {
-    if (sessionStorage.getItem('elhaypharm_auth') === '1') {
+    const lastActive = parseInt(localStorage.getItem('elhaypharm_last_active') || '0', 10);
+    if (localStorage.getItem('elhaypharm_auth') === '1' && (Date.now() - lastActive < LOCK_DELAY)) {
+      localStorage.setItem('elhaypharm_last_active', Date.now().toString());
       document.getElementById('lockScreen').classList.add('hidden');
       syncFromCloud();
+    } else {
+      localStorage.removeItem('elhaypharm_auth');
     }
   }
+
   function unlockApp() {
     if (document.getElementById('passInput').value === APP_PASS) {
-      sessionStorage.setItem('elhaypharm_auth', '1');
+      localStorage.setItem('elhaypharm_auth', '1');
+      localStorage.setItem('elhaypharm_last_active', Date.now().toString());
       document.getElementById('lockScreen').classList.add('hidden');
       syncFromCloud();
     } else {
       document.getElementById('lockError').style.display = 'block';
     }
   }
+
   function lockApp() {
-    sessionStorage.removeItem('elhaypharm_auth');
+    localStorage.removeItem('elhaypharm_auth');
     location.reload();
   }
 
@@ -564,7 +573,37 @@
     r.readAsText(f);
   }
 
-  setInterval(() => { if (sessionStorage.getItem('elhaypharm_auth') === '1' && !currentEmpId) syncFromCloud(); }, 10000);
+ function updateActivity() {
+    if (localStorage.getItem('elhaypharm_auth') === '1') {
+      localStorage.setItem('elhaypharm_last_active', Date.now().toString());
+    }
+  }
+
+  ['click', 'touchstart', 'keydown', 'input'].forEach(evt => {
+    document.addEventListener(evt, updateActivity);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && localStorage.getItem('elhaypharm_auth') === '1') {
+      const lastActive = parseInt(localStorage.getItem('elhaypharm_last_active') || '0', 10);
+      if (Date.now() - lastActive >= LOCK_DELAY) {
+        lockApp();
+      } else {
+        updateActivity();
+      }
+    }
+  });
+
+  setInterval(() => {
+    if (localStorage.getItem('elhaypharm_auth') === '1') {
+      const lastActive = parseInt(localStorage.getItem('elhaypharm_last_active') || '0', 10);
+      if (Date.now() - lastActive >= LOCK_DELAY) {
+        lockApp();
+      } else if (!currentEmpId) {
+        syncFromCloud();
+      }
+    }
+  }, 15000);
   checkAuth();
 </script>
 </body>
